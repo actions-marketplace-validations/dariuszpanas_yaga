@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-07
+
+### Fixed
+
+- Raise bounded `gh` stdout limits for paginated pull-request review and triage collection pages
+  (`8 MiB` for reviews, issue comments, commit check runs, and closed-PR candidate pages alongside
+  file lists; `32 MiB` for inline `/pulls/{n}/comments` pages whose wire `diff_hunk` fields are
+  discarded immediately during normalization), keeping `512 KiB` for single-object metadata,
+  reactions, descriptions, and writes. Propagate the same per-endpoint limits through shared
+  `triage::collect_for_review` revalidation for `--submit-review`.
+
+## [0.7.1] - 2026-12-04
+
+### Fixed
+
+- Treat the authenticated, unedited Codex clean security receipt as informational in
+  `pull-request review check` and the `pr-review` Action. The receipt no longer rejects a
+  current-head clean review, but cannot approve on its own or clear existing findings.
+  Unknown, malformed, edited, or unauthenticated receipts retain fail-closed behavior.
+  Mixed receipt/state comments are rejected before commit filtering to preserve newer
+  negative or pending review evidence.
+
+### Changed
+
+- Document the public-repository GitHub Actions event policy (`restrict_action_events`)
+  prerequisite for workflows that intentionally trigger on `pull_request_target` (`trusted-config`,
+  `pr-triage`/`pr-review`, and `review-policy.yml`) across `docs/github-actions.md`,
+  `docs/github-review-adapter.md`, `docs/ci-adoption.md`, and `CONTRIBUTING.md`.
+
+## [0.7.0] - 2026-11-28
+
 ### Added
 
 - Add an optional default `process` Cargo feature in `yaga-core` so pure in-memory Rust consumers
@@ -62,6 +93,14 @@
   offset bounds and `+00:00.5` fractional offsets, honor `--` in shell completion, render short flags
   in dynamic help tables, treat empty `NO_COLOR=""` consistently in `policy init`, refresh `self
   update` help/error wording, and resolve Cargo's `redundant_homepage` warning in `yaga-cli`.
+
+- Retry transient macOS (XNU) `P_LEXIT` `EPERM` errors in `Contained::terminate` within the bounded
+  `1s` cleanup deadline while keeping persistent permission errors fail-closed.
+
+- Publish multi-platform `manylinux2014`, `manylinux_2_17`, and `musllinux_1_1` tags on Linux
+  static-musl Python wheels so Alpine/musl environments install prebuilt wheels directly, preserve
+  canonical `yaga(.exe)` launcher names in source-built wheels, harden `install.ps1` PATH/temporary
+  directory handling, and validate crate READMEs and bundled assets in CI and release checks.
 
 ## [0.6.0] - 2026-11-24
 
